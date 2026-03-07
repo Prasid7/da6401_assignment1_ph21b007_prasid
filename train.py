@@ -4,7 +4,7 @@ import os
 # Safe wandb wrapper - falls back to no-op if wandb unavailable or no internet
 try:
     import wandb as _wandb
-    _wandb.init(mode="disabled")  # test if wandb works at all
+    # _wandb.init(mode="disabled")  # test if wandb works at all, comment out during wandb submission
     _wandb_available = True
 except Exception:
     _wandb_available = False
@@ -142,11 +142,11 @@ def train(model, optimizer, x_train, y_train, x_val, y_val, args):
                 ng = {}
                 n_neurons = min(5, first_layer.grad_W.shape[1])  # guard against small layers
                 for n in range(n_neurons):
-                    grad_val = first_layer.grad_W[0, n]
+                    grad_val = np.linalg.norm(first_layer.grad_W[:, n])  # L2 norm of gradients for neuron n
                     ng[f"neuron_{n}_grad"] = grad_val
                     
                 # Log to W&B alongside the iteration step 
-                wandb.log({"iteration": gs, **ng}, commit=False) 
+                wandb.log({"iteration": gs, **ng}, commit=True) 
                 gs += 1
 
             # Update weights 
@@ -208,14 +208,14 @@ def train(model, optimizer, x_train, y_train, x_val, y_val, args):
 def parse_arguments(args=None):
     parser = argparse.ArgumentParser(description="Train a Neural Network from scratch")
     parser.add_argument('-d', '--dataset', type=str, default='mnist', choices=['mnist', 'fashion_mnist'])
-    parser.add_argument('-e', '--epochs', type=int, default=10)
-    parser.add_argument('-b', '--batch_size', type=int, default=64)
+    parser.add_argument('-e', '--epochs', type=int, default=20)
+    parser.add_argument('-b', '--batch_size', type=int, default=128)
     parser.add_argument('-l', '--loss', type=str, default='cross_entropy', choices=['cross_entropy', 'mse'])
     parser.add_argument('-o', '--optimizer', type=str, default='rmsprop', choices=['sgd', 'momentum', 'nag', 'rmsprop'])
-    parser.add_argument('-lr', '--learning_rate', type=float, default=0.001)
-    parser.add_argument('-wd', '--weight_decay', type=float, default=0.0)
+    parser.add_argument('-lr', '--learning_rate', type=float, default=0.001818)
+    parser.add_argument('-wd', '--weight_decay', type=float, default=0.00050751)
     parser.add_argument('-nhl', '--num_layers', type=int, default=2)
-    parser.add_argument('-sz', '--hidden_size', type=int, nargs='+', default=[128, 64])
+    parser.add_argument('-sz', '--hidden_size', type=int, nargs='+', default=[128, 128])
     parser.add_argument('-a', '--activation', type=str, default='relu', choices=['sigmoid', 'tanh', 'relu'])
     parser.add_argument('-w_i', '--weight_init', type=str, default='xavier', choices=['random', 'xavier', 'zero'])
     parser.add_argument('-w_p', '--wandb_project', type=str, default='assignment_1')
@@ -236,11 +236,12 @@ def main():
         
     run_name_str = run_name(args)
 
-    wandb.init(project=args.wandb_project, config=vars(args), name=run_name_str, mode="offline")
+    # wandb.init(project=args.wandb_project, config=vars(args), name=run_name_str, mode="offline") # Use offline mode while submitting to gradescope
+    wandb.init(project=args.wandb_project, config=vars(args), name=run_name_str)
 
     # Load and preprocess data
     print(f"Loading {args.dataset} dataset")
-    x_train, y_train, x_val, y_val, x_test, y_test, x_raw, y_raw = load_and_preprocess_data(args.dataset)
+    x_train, y_train, x_val, y_val, x_test, y_test, x_raw, y_raw, y_test_raw = load_and_preprocess_data(args.dataset)
     
     # Log sample images for visualization in Weights & Biases
     log_sample_images(x_raw, y_raw)
