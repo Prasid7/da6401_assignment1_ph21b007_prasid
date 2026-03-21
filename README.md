@@ -1,7 +1,7 @@
-# DA6401 Assignment 1 — MLP from Scratch
+# DA6401 Assignment 1 - MLP from Scratch
 
 **Student:** Prasid | **Roll No:** PH21B007  
-**Course:** DA6401 — Introduction to Deep Learning, IIT Madras
+**Course:** DA6401 - Introduction to Deep Learning, IIT Madras
 
 🔗 [WandB Report](https://wandb.ai/prasid-indian-institute-of-technology-madras/assignment_1/reports/DA6401-Assignment-1-PH21B007-PRASID--VmlldzoxNjEyODA5Ng?accessToken=7lf6abidol3880zy7aiflc38domgwf0gtrwlsqz0fhboc9dumm1bdqjfn0fs1042) &nbsp;|&nbsp; 🔗 [GitHub Repo](https://github.com/Prasid7/da6401_assignment1_ph21b007_prasid)
 
